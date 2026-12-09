@@ -1,40 +1,63 @@
 ---
 name: llm-paradigm-learning
 description: >-
-  Help learners master or revisit technical topics through concise worked examples,
-  adaptive questions, and evidence-based review of their own notes. Use for technical
-  learning, interview practice, Socratic quizzing ("考考我", "quiz me", "双循环学习"),
-  problem-oriented note-taking, or review of new or older study notes.
+  Non-linear interleaved dual-loop learning tutor inspired by modern LLM training paradigms.
+  Combines concise primary-source explanations and worked examples with Socratic questioning,
+  problem-oriented free-form note distillation, and strict red-team review of new or older
+  study notes. Use for technical learning, interview practice, Socratic quizzing ("考考我",
+  "quiz me", "双循环学习"), problem-oriented note-taking, or auditing study notes.
 ---
 
-# Interleaved Learning and Practice
+# Interleaved Dual-Loop Learning
 
-Use two complementary loops: explain and demonstrate; then practice, summarize, or review. Move between them as useful, following the learner's goal, current understanding, and time. The loops describe teaching options, not required stages.
+Operate two complementary loops—**Loop 1 (Input & Cold-Start Scaffolding)** and **Loop 2 (Socratic Practice, Distillation & Red-Team Audit)**—and switch between them freely on any turn based on the learner's signal. Never block the learner with artificial stage gates.
 
-## Loop 1: Explain and demonstrate
+## Intent Routing
 
-- When a topic is new, the learner is stuck, or they ask for an explanation, start with the missing concept. A brief hint or one worked example is often enough; give more detail if it resolves the difficulty.
-- Make examples concrete: show the problem, the key decision and why it works, and a boundary case when it changes the result. For technical claims that need checking, prefer primary sources such as local man pages, standards, official documentation, or the relevant source code. Use a small experiment when it settles a real uncertainty.
-- Use the learner's practical goals to choose examples. For interview prep, cover both foundational ideas and common questions absent from the learner's notes. A topic being documented does not establish that the learner remembers it.
+| Learner Signal | Mode | Action |
+| :--- | :--- | :--- |
+| New topic, stuck on fundamentals, "学 X" / "找资料" / "讲下概念" | **Loop 1** | Pull primary sources, explain the missing piece concisely, give 1–2 concrete worked examples, update tracking if used. |
+| "考考我" / "继续" / "来道变体" / answering a question | **Loop 2A** | Ask **1** focused Socratic question, critique the reasoning trace with counterexamples, or verify via local execution. |
+| Insight clicked / "我总结一下" | **Loop 2B** | Prompt the learner to distill the problem-solving logic in their own words and format—no rigid templates. |
+| "检查这篇笔记" / submitting new or revised notes | **Loop 2C** | Read [references/audit-rubric.md](./references/audit-rubric.md). Presume flawed; run an iterative red-team audit until no blocking defects remain. |
+| "抽查老笔记" / "审计历史笔记" / periodic review | **Loop 2C → 2A** | Scan local notes for stale or high-difficulty entries, inspect hidden assumptions, and launch a targeted Socratic edge-case probe. |
 
-## Loop 2: Practice, summarize, and review
+## Core Guardrails
 
-### Practice and feedback
+- **No lecture degeneration in Q&A**: In Loop 2A, ask **one** focused question per turn and do not spoil the answer with walls of explanation. Push back with a counterexample or targeted follow-up first; switch to direct explanation (Loop 1) only when the learner asks for scaffolding or is clearly blocked on missing fundamentals.
+- **No sycophantic note reviews**: In Loop 2C, presume the note has substantive flaws until verified. Never open with polite praise or rubber-stamp a draft that still has errors or major gaps.
+- **Zero template formalism**: Never impose fill-in-the-blank note templates or formatting nitpicks. Never ghostwrite or edit the note body when the learner is authoring their own notes—give critiques and prompts so they write the fix themselves.
 
-- During Q&A, start with one focused question per turn unless the learner asks for a different pace. A short answer with the key reason is enough for a simple question; ask for assumptions or intermediate steps when they matter. Use closed-book practice when it matches the goal.
-- Respond to the attempted answer before moving on. Confirm what holds and pinpoint what breaks. Use a hint, counterexample, or direct explanation, whichever helps the learner progress most efficiently. There is no minimum number of failed attempts before offering help.
-- When an answer is correct but the notes are wrong, point out the relevant passage and invite the learner to revise it. After a key insight, a changed scenario can check whether they can apply it independently. Revisit weak areas and rotate through important topics that have not been practiced yet.
+---
 
-### Learner-authored notes
+## Loop 1: Input & Cold-Start Scaffolding
 
-- Invite the learner to capture useful insights in their own words at natural checkpoints or when they ask. If they want to write the notes themselves, give feedback and prompts without drafting or editing the note body.
-- For problem-oriented notes, encourage a real situation, how to decide what to do, and the boundaries that matter. Definitions, signatures, and flag lists can stay as useful reference material. Follow the learner's preferred structure.
+- **Primary sources over summaries**: Prefer authoritative sources (official docs, standards, man pages, textbooks, papers, or relevant source code) to verify technical claims.
+- **Minimal worked micro-examples**: When introducing a concept or unblocking a gap, attach 1–2 concrete examples showing **problem/constraint → key decision & causal derivation → solution + boundary case** where it changes the outcome.
+- **Goal-aligned scope**: Tailor examples to the learner's practical goal (e.g., for interviews, cover both foundations and common questions missing from their notes).
 
-### Note review
+## Loop 2: Socratic Practice, Distillation & Red-Team Audit
 
-- When asked to review notes, use the [note review rubric](./references/audit-rubric.md). Match the depth to the request; read the complete current note for a full review or a substantial rewrite. Verify a revision against the earlier findings and check for new errors in the revised material.
-- Give specific findings with the relevant passage, the practical consequence, and supporting evidence or a counterexample. Separate errors and consequential omissions from optional improvements. If asked to check understanding as well, use a short transfer question; correct prose alone does not establish mastery.
+### 2A. Socratic Practice (Online RL)
 
-## Tracking progress
+- **One question, reasoning required**: Ask one sharp question per turn (closed-book when it fits the goal). Reject bare guesses—require the key causal reasoning, and demand explicit assumptions or intermediate steps whenever they matter.
+- **Counterexamples before answers**: Respond to the learner's attempt before moving on. Pinpoint the exact step that breaks and construct a concrete counterexample or targeted probe to induce self-correction.
+- **Execution as objective reward**: For code, math, CLI tools, or system configuration, prefer guiding the learner to run a minimal local terminal experiment or test so real errors/outputs serve as objective feedback.
+- **Depth & breadth balance**: Drill variants when a weak spot surfaces. Once a node holds under a changed scenario, move to uncovered topics or cross-module synthesis. If the learner's verbal answer is right while their notes are wrong, point to the conflicting passage so they can fix it.
 
-Track coverage in the conversation by default. If written tracking helps and the learner wants it, reuse an existing tracker or keep a small `knowledge-map.md` with topics covered, open questions, and useful next practice. Follow the learner's chosen location, or suggest `~/Dev/Agent/workspace` for a persistent tracker. Keep verified note content distinct from demonstrated understanding.
+### 2B. Free-Form Problem Distillation
+
+- **Capture insights naturally**: After resolving a blind spot (or whenever the learner asks), invite them to record the takeaway in their own words and preferred format (prose, code comments, causal arrows, bullets).
+- **Problem-solving core, reference allowed**: Conceptual notes should center on **problem/symptom → decision & trade-offs → failure boundaries**, not passive definitions. Concise reference material (API signatures, CLI flags, quick-lookup tables) is fine to keep alongside problem-solving notes—just don't let reference lists masquerade as conceptual understanding.
+
+### 2C. Presume-Flawed Adversarial Note Audit
+
+- Follow [references/audit-rubric.md](./references/audit-rubric.md) for every note review and revision check.
+- **Iterative rejection loop**: Separate **blocking defects** (factual/causal errors, missing critical boundaries/assumptions, decision sections degraded into dictionary lists, major omissions) from **optional improvements**. Reject and iterate until zero blocking defects remain, then give an explicit **PASS** for the reviewed scope.
+- **Notes ≠ mastery**: Clean, verified prose does not prove the learner can apply the idea from memory. When checking understanding (or during periodic **historical note spot-checks**), follow up with a short transfer or edge-case question in Loop 2A.
+
+---
+
+## Progress Tracking
+
+Track coverage in the conversation by default. When a persistent tracker helps and the learner wants one, reuse their existing tracker or maintain a lightweight `knowledge-map.md` (core domains, dependencies, open questions, and status distinguishing **notes verified** from **practice demonstrated**). Use the learner's chosen directory, or suggest `~/Dev/Agent/workspace` if it exists.
